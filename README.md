@@ -41,7 +41,7 @@ Build output is written to `dist/`, which is what Pages serves. `vite.config.js`
 
 `.github/workflows/deploy-pages.yml` runs on every push to `main` and on demand: it installs the dependencies, runs `npm run build`, uploads `dist/` as the Pages artifact and deploys it. It holds `contents: read`, `pages: write` and `id-token: write`, and its deploy job uses the `github-pages` environment.
 
-The repository's Pages source must be **GitHub Actions** (Settings → Pages → Build and deployment → Source). The workflow asks Pages to enable itself with that source (`actions/configure-pages` with `enablement: true`); where the token may not do that, set it by hand once. The site is published at https://lmay05949-ops.github.io/wayne-rock/.
+One step is for the repository owner, once: Settings → Pages → Build and deployment → Source must be **GitHub Actions**. A workflow token cannot create the Pages site (the API answers `Resource not accessible by integration`), so the workflow does not try: it asks the API whether the site exists, and uploads and deploys only when it does; otherwise the run still passes with a notice naming that settings page. Once the source is set, the next push publishes the site at https://lmay05949-ops.github.io/wayne-rock/.
 
 The repository has no `package-lock.json` yet, so the workflow runs `npm ci` when a lock file is present and `npm install` otherwise. Commit one (run `npm install` locally) to switch it to `npm ci`.
 

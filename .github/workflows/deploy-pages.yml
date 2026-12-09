@@ -17,6 +17,8 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      pages: ${{ steps.pages.outputs.enabled }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -40,18 +42,36 @@ jobs:
           # Optional override of the public Reown client identifier configured in src/main.js.
           VITE_REOWN_PROJECT_ID: ${{ vars.VITE_REOWN_PROJECT_ID }}
 
+      # The workflow token cannot create the Pages site: the API answers
+      # "Resource not accessible by integration", so only the repository owner
+      # can enable it, once, in Settings → Pages → Build and deployment →
+      # Source: GitHub Actions. Until then the site does not exist, and this job
+      # asks the API, skips the upload and the deploy, and says where to set it.
+      - name: Check whether Pages is enabled
+        id: pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh api "repos/${{ github.repository }}/pages" >/dev/null 2>&1; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Pages is not enabled::Enable it once at ${{ github.server_url }}/${{ github.repository }}/settings/pages with Build and deployment → Source: GitHub Actions. The build above still ran; the upload and the deploy were skipped."
+          fi
+
       - name: Configure Pages
+        if: steps.pages.outputs.enabled == 'true'
         uses: actions/configure-pages@v5
-        with:
-          enablement: true
 
       - name: Upload build output
+        if: steps.pages.outputs.enabled == 'true'
         uses: actions/upload-pages-artifact@v3
         with:
           path: dist
 
   deploy:
     needs: build
+    if: needs.build.outputs.pages == 'true'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
