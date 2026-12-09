@@ -1,0 +1,19 @@
+{
+  "name": "my-web3-dashboard",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@reown/appkit": "^1.8.12",
+    "@reown/appkit-adapter-ethers": "^1.8.12",
+    "ethers": "^6.14.0"
+  },
+  "devDependencies": {
+    "vite": "^6.1.0"
+  }
+}
